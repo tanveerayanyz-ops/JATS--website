@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JATS | Online Test</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5fb;color:#17243a}
+header{background:#123b70;color:white;padding:22px;text-align:center}
+header h1{margin:0 0 8px}
+.container{max-width:950px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px #00000010}
+.info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:#345}
+.subject{background:#eaf1fc;color:#123b70;padding:12px;border-radius:8px;margin:25px 0 15px;font-weight:bold}
+.question{border-bottom:1px solid #e5e9ef;padding:16px 0}
+.question p{font-weight:bold;line-height:1.5}
+.option{display:block;padding:10px;margin:7px 0;border:1px solid #dce3ed;border-radius:7px;cursor:pointer}
+.option:hover{background:#f0f5fc}
+.option input{margin-right:9px}
+button{background:#1558a5;color:white;border:0;border-radius:8px;padding:13px 22px;font-size:16px;cursor:pointer}
+button:hover{background:#0e407d}
+button:disabled{opacity:.6;cursor:not-allowed}
+.score{font-size:25px;font-weight:bold;color:#1558a5}
+.small{color:#64748b;font-size:14px}
+#result{display:none}
+.timer{position:sticky;top:0;z-index:100;background:#123b70;color:white;padding:13px;text-align:center;font-size:19px;font-weight:bold;border-radius:8px;margin-bottom:15px}
+footer{text-align:center;padding:20px;color:#64748b}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>JATS</h1>
+    <p>Jinnah Aspirants Testing Service</p>
+    <h2>TEST 01</h2>
+    <p>MDCAT Practice Assessment</p>
+</header>
+
+<div class="container">
+
+<div class="card" id="testInfo">
+    <h2>Test Instructions</h2>
+    <p>Total Questions: <b>180</b></p>
+    <p>Total Marks: <b>180</b></p>
+    <p>Time Allowed: <b>3 Hours</b></p>
+    <p>Each question carries 1 mark.</p>
+    <p>No negative marking.</p>
+    <p class="small">Select one answer for each question. Submit your test when finished.</p>
+    <button type="button" id="startButton" onclick="startTest()">START TEST</button>
+</div>
+
+<div id="testArea" style="display:none">
+
+    <div class="timer" id="timer">
+        Time Remaining: 03:00:00
+    </div>
+
+    <div class="card info">
+        <b id="progress">Questions: 0 / 180</b>
+        <b>JATS TEST 01</b>
+    </div>
+
+    <div class="card" id="questionsArea"></div>
+
+    <div class="card">
+        <button type="button" id="submitButton" onclick="submitTest()">SUBMIT TEST</button>
+    </div>
+
+</div>
+
+<div class="card" id="result">
+    <h2>Test Result</h2>
+    <p class="score" id="score"></p>
+    <p id="correct"></p>
+    <p id="incorrect"></p>
+    <p id="unattempted"></p>
+    <p id="percentage"></p>
+    <p id="saveStatus" class="small">Preparing result...</p>
+</div>
+
+</div>
+
+<footer>JATS — Since 2022</footer>
+
+<script>
+
+// ======================================
+// SUPABASE CONNECTION
+// ======================================
+
+const SUPABASE_URL = "https://uhrcahynvsryheluaetv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Ks6ySyRUAQT_8J_Pb50AHw_rr_DUg2b";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// ======================================
+// 180 MCQS
+// ======================================
+
+const rawQuestions = [
+
+["The maintenance of a constant internal environment is called:","Coordination","Homeostasis","Respiration","Excretion","B"],
+["The main organ responsible for filtering blood is:","Liver","Lungs","Kidney","Heart","C"],
+["The functional unit of the kidney is:","Neuron","Nephron","Alveolus","Villus","B"],
+["Ultrafiltration occurs in the:","Collecting duct","Loop of Henle","Glomerulus","Ureter","C"],
+["The glomerulus is enclosed by:","Bowman's capsule","Renal pelvis","Collecting duct","Ureter","A"],
+["The process of filtering small molecules from blood is called:","Reabsorption","Ultrafiltration","Assimilation","Secretion","B"],
+["Selective reabsorption mainly occurs in the:","Proximal convoluted tubule","Ureter","Renal artery","Bladder","A"],
+["Which substance is normally completely reabsorbed in a healthy kidney?","Urea","Glucose","Creatinine","Excess salts","B"],
+["The hormone that increases water reabsorption in kidneys is:","Insulin","Adrenaline","ADH","Thyroxine","C"],
+["ADH is released from the:","Anterior pituitary","Posterior pituitary","Thyroid gland","Adrenal cortex","B"],
+["ADH secretion increases when the blood becomes:","More dilute","More concentrated","Cooler","More alkaline","B"],
+["A low level of ADH causes production of:","Concentrated urine","Less urine","Dilute urine","No filtrate","C"],
+["The hormone that increases sodium reabsorption is:","Aldosterone","Insulin","Glucagon","Melatonin","A"],
+["The main nitrogenous waste in human urine is:","Ammonia","Urea","Glucose","Glycogen","B"],
+["Urea is mainly produced in the:","Kidney","Liver","Pancreas","Spleen","B"],
+["The process of removing metabolic wastes is called:","Nutrition","Excretion","Digestion","Transpiration","B"],
+["Urine passes from each kidney to the bladder through the:","Urethra","Ureter","Renal vein","Nephron","B"],
+["Urine is temporarily stored in the:","Kidney","Ureter","Urinary bladder","Urethra","C"],
+["Urine leaves the body through the:","Ureter","Urethra","Renal artery","Collecting duct","B"],
+["The cup-shaped structure around the glomerulus is:","Bowman's capsule","Loop of Henle","Renal pelvis","Distal tubule","A"],
+["The Loop of Henle is important in:","Blood clotting","Concentrating urine","Producing bile","Digesting proteins","B"],
+["The renal artery carries blood to the kidney from the:","Lungs","Heart","Liver","Bladder","B"],
+["The renal vein carries blood away from the:","Kidney","Heart","Lungs","Bladder","A"],
+["Dialysis is used when the kidneys cannot adequately:","Produce hormones","Filter blood","Digest food","Exchange gases","B"],
+["The artificial kidney works mainly by:","Photosynthesis","Diffusion across a selectively permeable membrane","Fermentation","Active transport only","B"],
+["The control centre for body temperature is the:","Cerebellum","Hypothalamus","Medulla","Spinal cord","B"],
+["Normal human body temperature is approximately:","27°C","32°C","37°C","42°C","C"],
+["When body temperature rises, skin blood vessels usually:","Constrict","Dilate","Disappear","Stop carrying blood","B"],
+["Vasodilation helps the body to:","Conserve heat","Lose heat","Produce glucose","Increase blood pressure","B"],
+["Vasoconstriction helps the body to:","Lose more heat","Conserve heat","Increase sweating","Cool the blood","B"],
+["Sweating cools the body mainly through:","Condensation","Evaporation","Freezing","Conduction only","B"],
+["Shivering helps to increase:","Heat production","Heat loss","Urine production","Water loss","A"],
+["The skin helps regulate body temperature through:","Sweating and blood flow","Digestion","Filtration","Gas exchange","A"],
+["Negative feedback generally:","Amplifies a change","Reverses a change","Stops all metabolism","Destroys receptors","B"],
+["The response that returns a condition towards its normal level is:","Positive feedback","Negative feedback","Mutation","Diffusion","B"],
+["The loss of water vapour from the lungs occurs during:","Breathing","Digestion","Excretion by kidneys only","Blood clotting","A"],
+["The kidneys help regulate the body's:","Water and salt balance","Vision","Hearing","Bone length","A"],
+["Excess amino acids are broken down mainly by:","Deamination","Photosynthesis","Glycolysis","Transpiration","A"],
+["The conversion of toxic ammonia into urea occurs mainly in the:","Liver","Heart","Lungs","Skin","A"],
+["A person producing unusually large amounts of dilute urine may have insufficient:","ADH","Insulin","Bile","Haemoglobin","A"],
+["The main purpose of homeostasis is to maintain:","Stable internal conditions","Constant external temperature","A fixed body size","Constant food intake","A"],
+
+["The human skeleton is divided into:","Axial and appendicular skeletons","Upper and lower skeletons","Hard and soft skeletons","Internal and external skeletons","A"],
+["The skull belongs to the:","Appendicular skeleton","Axial skeleton","Pectoral girdle","Pelvic girdle","B"],
+["The vertebral column is part of the:","Axial skeleton","Appendicular skeleton","Limb skeleton","Pectoral girdle","A"],
+["The bones of the arms and legs belong to the:","Axial skeleton","Appendicular skeleton","Skull","Thoracic cage","B"],
+["The shoulder girdle is also called the:","Pelvic girdle","Pectoral girdle","Axial girdle","Vertebral girdle","B"],
+["The longest bone in the human body is the:","Humerus","Femur","Tibia","Radius","B"],
+["The kneecap is called the:","Patella","Scapula","Sternum","Clavicle","A"],
+["The bone that protects the brain is the:","Rib cage","Skull","Pelvis","Femur","B"],
+["The rib cage mainly protects the:","Kidneys","Heart and lungs","Brain","Urinary bladder","B"],
+["The tissue that connects bone to bone is:","Tendon","Ligament","Cartilage","Muscle","B"],
+["The tissue that connects muscle to bone is:","Ligament","Tendon","Cartilage","Epithelium","B"],
+["Cartilage is generally:","Harder than enamel","Flexible and supportive","A type of blood cell","A nerve tissue","B"],
+["A joint is the place where:","Muscles produce hormones","Two or more bones meet","Blood is filtered","Nerves form","B"],
+["A freely movable joint is called a:","Immovable joint","Synovial joint","Fibrous joint","Fixed joint","B"],
+["The shoulder is an example of a:","Hinge joint","Ball-and-socket joint","Pivot joint","Fixed joint","B"],
+["The elbow is mainly a:","Hinge joint","Pivot joint","Gliding joint","Ball-and-socket joint","A"],
+["The joint between the atlas and axis allows:","Rotation of the head","Movement of the knee","Movement of fingers only","Movement of the ankle","A"],
+["Synovial fluid mainly:","Increases friction","Reduces friction","Connects muscle to bone","Forms red blood cells","B"],
+["The ends of bones in a synovial joint are covered by:","Cartilage","Skin","Tendon","Nervous tissue","A"],
+["The basic contractile unit of skeletal muscle is the:","Neuron","Sarcomere","Nephron","Alveolus","B"],
+["Thin filaments in skeletal muscle are mainly made of:","Myosin","Actin","Collagen","Keratin","B"],
+["Thick filaments in skeletal muscle are mainly made of:","Actin","Myosin","Elastin","Tubulin","B"],
+["Muscle contraction is explained by the:","Lock-and-key model","Sliding filament theory","Cell theory","Fluid mosaic model","B"],
+["During muscle contraction, actin filaments slide over:","DNA","Myosin filaments","Collagen fibres","Cartilage","B"],
+["Calcium ions bind to which protein during muscle contraction?","Troponin","Haemoglobin","Insulin","Keratin","A"],
+["ATP is required in muscle contraction mainly to:","Provide energy","Store genetic information","Make cartilage","Carry oxygen","A"],
+["The protein that blocks myosin-binding sites on actin at rest is:","Troponin","Tropomyosin","Myosin","Collagen","B"],
+["The biceps and triceps act as:","Antagonistic muscles","Identical muscles","Involuntary glands","Fixed joints","A"],
+["When the biceps contracts, the elbow generally:","Extends","Flexes","Locks permanently","Does not move","B"],
+["The muscle that straightens the elbow is the:","Biceps","Triceps","Deltoid","Masseter","B"],
+["Skeletal muscles are usually:","Voluntary","Involuntary","Non-striated","Without nuclei","A"],
+["Cardiac muscle is found in the:","Stomach","Heart","Biceps","Urinary bladder","B"],
+["Smooth muscle is generally:","Voluntary and striated","Involuntary and non-striated","Voluntary and branched","Found only in bones","B"],
+["Osteoporosis is characterized by:","Increased bone density","Reduced bone density","Inflamed joints only","Excess muscle growth","B"],
+["Arthritis refers to:","Inflammation of joints","Fracture of skull","Loss of vision","Kidney failure","A"],
+["Gout is associated with deposition of:","Uric acid crystals","Glucose crystals","Calcium in blood","Haemoglobin","A"],
+["The disease that progressively weakens skeletal muscles is:","Muscular dystrophy","Rickets","Gout","Arthritis","A"],
+["The backbone is also known as the:","Vertebral column","Sternum","Scapula","Pelvic girdle","A"],
+["The sternum is commonly called the:","Breastbone","Thighbone","Collarbone","Shoulder blade","A"],
+["The main function of the skeleton is to provide:","Support and protection","Hormone secretion only","Food digestion","Urine formation","A"],
+
+["The s-block elements have their valence electrons in the:","s-orbital","p-orbital","d-orbital","f-orbital","A"],
+["Group 1 elements are known as:","Alkaline earth metals","Alkali metals","Halogens","Noble gases","B"],
+["Group 2 elements are called:","Alkali metals","Alkaline earth metals","Transition metals","Halogens","B"],
+["The general valence-shell configuration of Group 1 elements is:","ns¹","ns²","ns²np¹","ns²np⁵","A"],
+["The general valence-shell configuration of Group 2 elements is:","ns¹","ns²","ns²np²","ns²np⁶","B"],
+["Which is an alkali metal?","Calcium","Sodium","Aluminium","Chlorine","B"],
+["Which is an alkaline earth metal?","Potassium","Magnesium","Sulfur","Bromine","B"],
+["Reactivity of alkali metals generally increases:","Up the group","Down the group","Across a period","With decreasing atomic size","B"],
+["Alkali metals usually form ions with charge:","+1","+2","-1","-2","A"],
+["Alkaline earth metals usually form ions with charge:","+1","+2","-1","-2","B"],
+["Sodium reacts with water to produce sodium hydroxide and:","Oxygen","Hydrogen","Nitrogen","Chlorine","B"],
+["The flame colour produced by sodium is:","Lilac","Yellow","Brick red","Blue-green","B"],
+["The flame colour produced by potassium is:","Lilac","Yellow","Crimson","Green","A"],
+["The flame colour produced by calcium is:","Brick red","Yellow","Lilac","Blue","A"],
+["The oxide of magnesium is:","Acidic","Basic","Neutral","Amphoteric only","B"],
+["Which element is a p-block element?","Sodium","Magnesium","Chlorine","Scandium","C"],
+["The p-block contains elements from groups:","1–2","3–12","13–18","Only 17–18","C"],
+["The general valence configuration of p-block elements is:","ns¹","ns²","ns²np¹–⁶","(n-1)d¹–¹⁰","C"],
+["Group 13 elements have how many valence electrons?","1","2","3","7","C"],
+["Group 14 elements have how many valence electrons?","2","3","4","6","C"],
+["Group 17 elements are called:","Noble gases","Halogens","Alkali metals","Lanthanides","B"],
+["Group 18 elements are known as:","Halogens","Noble gases","Alkaline earth metals","Chalcogens","B"],
+["Which is a halogen?","Neon","Argon","Bromine","Sodium","C"],
+["Which is a noble gas?","Chlorine","Oxygen","Neon","Sulfur","C"],
+["Halogens generally have how many valence electrons?","1","2","5","7","D"],
+["Noble gases are generally unreactive because they have:","Incomplete shells","Stable valence shells","Very large nuclei","No electrons","B"],
+["The most electronegative element is:","Oxygen","Fluorine","Chlorine","Nitrogen","B"],
+["Which element shows allotropy?","Carbon","Sodium","Calcium","Helium","A"],
+["Diamond and graphite are allotropes of:","Sulfur","Carbon","Phosphorus","Oxygen","B"],
+["The oxide of a non-metal is generally:","Basic","Acidic","Always neutral","Always metallic","B"],
+["The d-block elements are located mainly in groups:","1–2","3–12","13–18","17–18","B"],
+["Transition elements have partially filled:","s-subshells","p-subshells","d-subshells","f-subshells only","C"],
+["A common property of transition elements is:","Variable oxidation states","Very low melting points in all cases","No complex formation","Always colourless ions","A"],
+["Many transition metal compounds are:","Coloured","Always colourless","Gaseous","Non-ionic only","A"],
+["Transition metals often act as:","Catalysts","Noble gases","Halogens","Insulators only","A"],
+["Which is a transition metal?","Sodium","Calcium","Iron","Neon","C"],
+["The symbol Fe represents:","Fluorine","Iron","Francium","Fermium","B"],
+["The symbol Cu represents:","Cobalt","Copper","Calcium","Carbon","B"],
+["Which metal is commonly used in electrical wiring?","Copper","Sodium","Calcium","Magnesium","A"],
+["The ability to form complex ions is common among:","Transition metals","Noble gases","Alkali metals only","Halogens only","A"],
+["Which transition metal is used as a catalyst in the Haber process?","Iron","Copper","Zinc","Silver","A"],
+["The oxidation state of zinc in Zn²⁺ is:","+1","+2","+3","-2","B"],
+["Which of these is not generally considered a transition element?","Iron","Copper","Zinc","Chromium","C"],
+["Brass is an alloy mainly of:","Copper and zinc","Copper and tin","Iron and carbon","Lead and tin","A"],
+["Stainless steel contains iron with chromium and usually:","Nickel","Sodium","Calcium","Mercury","A"],
+
+["Heat is a form of:","Energy","Force","Pressure","Momentum","A"],
+["The SI unit of heat is:","Watt","Joule","Kelvin","Newton","B"],
+["Temperature measures the average:","Potential energy","Kinetic energy of particles","Mass of particles","Volume of particles","B"],
+["The SI unit of temperature is:","Celsius","Fahrenheit","Kelvin","Joule","C"],
+["Heat naturally flows from:","Cold to hot","Hot to cold","Low mass to high mass","Low pressure to high pressure","B"],
+["Specific heat capacity is the heat required to raise the temperature of:","1 kg by 1 K","1 g by 10 K","Any mass by 1 K","1 mole by 1°C only","A"],
+["The SI unit of specific heat capacity is:","J kg⁻¹ K⁻¹","J kg⁻¹","W m⁻¹","N kg⁻¹","A"],
+["The heat needed to change a substance's state without changing its temperature is:","Specific heat","Latent heat","Kinetic energy","Thermal expansion","B"],
+["During melting, the temperature of a pure substance generally:","Increases continuously","Remains constant","Falls to zero","Doubles","B"],
+["Heat transfer through direct contact is:","Convection","Conduction","Radiation","Evaporation","B"],
+["Convection mainly occurs in:","Fluids","Vacuum only","Solids only","Metals only","A"],
+["Heat from the Sun reaches Earth mainly by:","Conduction","Convection","Radiation","Diffusion","C"],
+["Which surface is the best absorber of thermal radiation?","Shiny white","Dull black","Polished silver","Transparent glass","B"],
+["Thermal expansion means an increase in:","Mass","Size due to heating","Density in every case","Weight","B"],
+["The first law of thermodynamics is based on conservation of:","Charge","Energy","Momentum","Mass number","B"],
+["At constant pressure, the volume of a fixed mass of gas is proportional to its:","Absolute temperature","Density","Molecular mass","Colour","A"],
+["The Kelvin temperature corresponding to 0°C is approximately:","0 K","100 K","273 K","373 K","C"],
+["The transfer of heat by movement of a fluid is called:","Conduction","Convection","Radiation","Reflection","B"],
+
+["The SI unit of electric charge is:","Ampere","Coulomb","Volt","Ohm","B"],
+["The charge on an electron is:","Positive","Negative","Neutral","Variable positive","B"],
+["Like electric charges:","Attract","Repel","Have no interaction","Always neutralize","B"],
+["Unlike electric charges:","Repel","Attract","Do not interact","Become magnetic","B"],
+["The law describing force between two point charges is:","Newton's law","Coulomb's law","Ohm's law","Faraday's law","B"],
+["Coulomb force is proportional to the:","Product of charges","Sum of masses","Square of distance","Temperature","A"],
+["Coulomb force varies with distance according to:","Direct proportionality to r","Inverse proportionality to r²","Direct proportionality to r²","No distance dependence","B"],
+["The SI unit of electric field strength is:","N/C","J/s","C/V","Ohm","A"],
+["Electric field direction is defined as the force direction on a:","Negative test charge","Positive test charge","Neutral object","Magnetic pole","B"],
+["Electric field lines around a positive point charge are directed:","Inwards","Outwards","In circles","Randomly","B"],
+["Electric potential is measured in:","Coulomb","Volt","Ampere","Tesla","B"],
+["Potential difference is the work done per unit:","Mass","Charge","Time","Current","B"],
+["The SI unit of capacitance is:","Farad","Henry","Tesla","Watt","A"],
+["A capacitor stores energy in its:","Magnetic field only","Electric field","Chemical bonds","Nucleus","B"],
+["For capacitors connected in parallel, the equivalent capacitance:","Decreases","Is the sum of capacitances","Is always zero","Equals the smallest capacitor","B"],
+["For capacitors connected in series, the equivalent capacitance is:","Greater than every capacitor","Less than the smallest capacitor","The sum of all capacitances","Always infinite","B"],
+["An insulator is a material in which electric charges:","Move freely","Do not move freely","Are always positive","Disappear","B"],
+["Charging an object without direct contact is called charging by:","Friction only","Induction","Conduction only","Heating","B"],
+
+["Choose the correct sentence:","She go to school daily.","She goes to school daily.","She going to school daily.","She gone to school daily.","B"],
+["Choose the correct article: He is ___ honest man.","a","an","the","no article","B"],
+["Choose the correct preposition: She is interested ___ science.","on","at","in","for","C"],
+["Choose the synonym of 'rapid':","Slow","Quick","Weak","Late","B"],
+["Choose the antonym of 'ancient':","Old","Historic","Modern","Past","C"],
+["Choose the grammatically correct sentence:","Neither of the boys are ready.","Neither of the boys is ready.","Neither boys is ready.","Neither of boys are ready.","B"],
+["Choose the correct tense: They ___ their work yesterday.","complete","completed","completing","will complete","B"],
+["Choose the correctly spelled word:","Accomodation","Acommodation","Accommodation","Accommadation","C"],
+["Choose the correct sentence:","He does not like tea.","He do not likes tea.","He does not likes tea.","He not like tea.","A"],
+
+["Find the next number: 2, 4, 6, 8, __","9","10","12","14","B"],
+["Find the next number: 3, 6, 12, 24, __","30","36","48","60","C"],
+["Find the next letter: A, C, E, G, __","H","I","J","K","B"],
+["Find the odd one out:","Triangle","Square","Circle","Cube","D"],
+["All roses are flowers. Which statement must be true?","All flowers are roses.","Every rose is a flower.","No rose is a flower.","All flowers are red.","B"],
+["If today is Monday, what day will it be after 3 days?","Tuesday","Wednesday","Thursday","Friday","C"],
+["Book is to Reading as Fork is to:","Writing","Eating","Sleeping","Running","B"],
+["Find the missing number: 5, 10, 15, 20, __","22","24","25","30","C"],
+["If A is taller than B, and B is taller than C, who is the shortest?","A","B","C","Cannot be determined","C"]
+
+];
+
+// ======================================
+// FORMAT QUESTIONS
+// ======================================
+
+const questions = rawQuestions.map(q => ({
+    question:q[0],
+    options:{
+        A:q[1],
+        B:q[2],
+        C:q[3],
+        D:q[4]
+    },
+    answer:q[5]
+}));
+
+let submitted = false;
+let timerInterval = null;
+let timeRemaining = 3 * 60 * 60;
+
+// ======================================
+// VALIDATE QUESTION COUNT
+// ======================================
+
+if(questions.length !== 180){
+    document.getElementById("testInfo").innerHTML =
+        "<h2>Test Setup Error</h2><p>Expected 180 questions but found " +
+        questions.length + ".</p>";
+}
+
+// ======================================
+// CHECK STUDENT SESSION
+// ======================================
+
+async function checkStudentAccess(){
+
+    const token = sessionStorage.getItem("jats_student_token");
+
+    if(!token){
+        document.body.innerHTML =
+            "<h2 style='text-align:center;margin-top:80px'>Access denied. Please login again.</h2>";
+        return false;
+    }
+
+    try{
+        const {data,error} = await db.rpc(
+            "jats_check_student_session",
+            {p_token:token}
+        );
+
+        if(error || !data){
+            console.error("Session verification error:",error);
+
+            document.body.innerHTML =
+                "<h2 style='text-align:center;margin-top:80px'>Your session could not be verified. Please login again.</h2>";
+
+            return false;
+        }
+
+        return true;
+
+    }catch(error){
+
+        console.error("Session error:",error);
+
+        document.body.innerHTML =
+            "<h2 style='text-align:center;margin-top:80px'>Unable to verify session. Please login again.</h2>";
+
+        return false;
+    }
+}
+
+// ======================================
+// START TEST
+// ======================================
+
+async function startTest(){
+
+    const startButton = document.getElementById("startButton");
+
+    if(startButton.disabled) return;
+
+    startButton.disabled = true;
+    startButton.innerText = "VERIFYING ACCESS...";
+
+    const allowed = await checkStudentAccess();
+
+    if(!allowed) return;
+
+    document.getElementById("testInfo").style.display = "none";
+    document.getElementById("testArea").style.display = "block";
+
+    renderQuestions();
+    updateTimerDisplay();
+
+    timerInterval = setInterval(function(){
+
+        timeRemaining--;
+
+        updateTimerDisplay();
+
+        if(timeRemaining <= 0){
+            clearInterval(timerInterval);
+            submitTest(true);
+        }
+
+    },1000);
+}
+
+// ======================================
+// CHECK TEST ON/OFF STATUS
+// ======================================
+
+async function checkTestIsOpen(){
+
+    try{
+
+        const {data,error} = await db
+            .from("jats_test_control")
+            .select("is_open")
+            .eq("id",1)
+            .single();
+
+        if(error){
+            console.error("Test status error:",error);
+            alert("Test availability check failed. Please try again later.");
+            return false;
+        }
+
+        if(!data || data.is_open !== true){
+            alert("JATS TEST 01 is currently CLOSED. Please wait for the admin to open the test.");
+            return false;
+        }
+
+        return true;
+
+    }catch(error){
+
+        console.error(error);
+        alert("Unable to check test availability. Please try again.");
+        return false;
+    }
+}
+
+// ======================================
+// START TEST
+// ======================================
+
+async function startTest(){
+
+    const startButton = document.getElementById("startButton");
+
+    if(startButton.disabled) return;
+
+    startButton.disabled = true;
+    startButton.innerText = "CHECKING TEST STATUS...";
+
+    // First check whether admin has opened the test
+    const testIsOpen = await checkTestIsOpen();
+
+    if(!testIsOpen){
+        startButton.disabled = false;
+        startButton.innerText = "START TEST";
+        return;
+    }
+
+    // Then verify student login
+    startButton.innerText = "VERIFYING ACCESS...";
+
+    const allowed = await checkStudentAccess();
+
+    if(!allowed) return;
+
+    document.getElementById("testInfo").style.display = "none";
+    document.getElementById("testArea").style.display = "block";
+
+    renderQuestions();
+    updateTimerDisplay();
+
+    timerInterval = setInterval(function(){
+
+        timeRemaining--;
+
+        updateTimerDisplay();
+
+        if(timeRemaining <= 0){
+            clearInterval(timerInterval);
+            submitTest(true);
+        }
+
+    },1000);
+}
+
+
+// ======================================
+// TIMER
+// ======================================
+
+function updateTimerDisplay(){
+
+    const hours = Math.floor(timeRemaining / 3600);
+    const minutes = Math.floor((timeRemaining % 3600) / 60);
+    const seconds = timeRemaining % 60;
+
+    const formatted =
+        String(hours).padStart(2,"0") + ":" +
+        String(minutes).padStart(2,"0") + ":" +
+        String(seconds).padStart(2,"0");
+
+    document.getElementById("timer").innerText =
+        "Time Remaining: " + formatted;
+}
+
+// ======================================
+// DISPLAY QUESTIONS
+// ======================================
+
+function renderQuestions(){
+
+    const area = document.getElementById("questionsArea");
+
+    let html = "";
+    let currentSubject = "";
+
+    questions.forEach((q,index)=>{
+
+        let subject = "";
+
+        if(index < 81) subject = "BIOLOGY";
+        else if(index < 126) subject = "CHEMISTRY";
+        else if(index < 162) subject = "PHYSICS";
+        else if(index < 171) subject = "ENGLISH";
+        else subject = "LOGICAL REASONING";
+
+        if(subject !== currentSubject){
+            html += `<div class="subject">${subject}</div>`;
+            currentSubject = subject;
+        }
+
+        html += `
+        <div class="question">
+            <p>${index+1}. ${q.question}</p>
+
+            ${Object.entries(q.options).map(([key,value])=>`
+                <label class="option">
+                    <input
+                        type="radio"
+                        name="q${index}"
+                        value="${key}"
+                        onchange="updateProgress()"
+                    >
+                    <b>${key}.</b> ${value}
+                </label>
+            `).join("")}
+        </div>
+        `;
+
+    });
+
+    area.innerHTML = html;
+}
+
+// ======================================
+// PROGRESS
+// ======================================
+
+function updateProgress(){
+
+    const answered = document.querySelectorAll(
+        '#questionsArea input[type="radio"]:checked'
+    ).length;
+
+    document.getElementById("progress").innerText =
+        "Questions: " + answered + " / 180";
+}
+
+// ======================================
+// SUBMIT TEST
+// ======================================
+
+async function submitTest(autoSubmit = false){
+
+    if(submitted) return;
+
+    if(!autoSubmit){
+
+        const confirmSubmit = confirm(
+            "Are you sure you want to submit your test?"
+        );
+
+        if(!confirmSubmit) return;
+    }
+
+    submitted = true;
+
+    if(timerInterval){
+        clearInterval(timerInterval);
+    }
+
+    document.getElementById("submitButton").disabled = true;
+
+    let correct = 0;
+    let incorrect = 0;
+    let unattempted = 0;
+
+    questions.forEach((q,index)=>{
+
+        const selected = document.querySelector(
+            `input[name="q${index}"]:checked`
+        );
+
+        if(!selected){
+            unattempted++;
+        }
+        else if(selected.value === q.answer){
+            correct++;
+        }
+        else{
+            incorrect++;
+        }
+
+    });
+
+    const percentage = ((correct / 180) * 100).toFixed(2);
+
+    document.getElementById("testArea").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("score").innerText =
+        correct + " / 180";
+
+    document.getElementById("correct").innerText =
+        "Correct Answers: " + correct;
+
+    document.getElementById("incorrect").innerText =
+        "Incorrect Answers: " + incorrect;
+
+    document.getElementById("unattempted").innerText =
+        "Unattempted Questions: " + unattempted;
+
+    document.getElementById("percentage").innerText =
+        "Percentage: " + percentage + "%";
+
+    await saveTestResult({
+        correct,
+        incorrect,
+        unattempted,
+        percentage
+    });
+}
+
+// ======================================
+// SAVE RESULT TO SUPABASE
+// ======================================
+
+async function saveTestResult(result){
+
+    const status = document.getElementById("saveStatus");
+
+    status.innerText = "Saving your result...";
+
+    const token = sessionStorage.getItem("jats_student_token");
+
+    if(!token){
+        status.innerText =
+            "Result displayed, but student session was not found.";
+        return;
+    }
+
+    try{
+
+        const {data,error} = await db.rpc(
+            "jats_save_test_result",
+            {
+                p_token:token,
+                p_test_title:"JATS TEST 01",
+                p_total_questions:180,
+                p_correct:result.correct,
+                p_incorrect:result.incorrect,
+                p_unattempted:result.unattempted,
+                p_percentage:Number(result.percentage)
+            }
+        );
+
+        if(error){
+
+            console.error("Result saving error:",error);
+
+            status.innerText =
+                "Result displayed, but saving failed. Please contact JATS admin.";
+
+            return;
+        }
+
+        status.innerText =
+            "Your result has been saved successfully.";
+
+    }catch(error){
+
+        console.error("Unexpected result saving error:",error);
+
+        status.innerText =
+            "Result displayed, but saving failed. Please contact JATS admin.";
+    }
+}
+
+</script>
+
+</body>
+</html>

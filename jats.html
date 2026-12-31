@@ -1,0 +1,539 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="JATS - Jinnah Aspirants Testing Service. PMDC MDCAT preparation, MCQs and online tests.">
+<title>JATS | Jinnah Aspirants Testing Service</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f8ff;
+    color: #24344d;
+    line-height: 1.7;
+}
+
+header {
+    background: linear-gradient(135deg, #071d49, #1263bb);
+    color: white;
+    padding: 22px 4%;
+    text-align: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.logo svg {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+}
+
+.logo-text h1 {
+    font-size: 38px;
+    letter-spacing: 3px;
+    line-height: 1.2;
+}
+
+.logo-text p {
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.tagline {
+    color: #dcecff;
+    font-size: 14px;
+    margin: 8px 0 12px;
+}
+
+nav {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 5px;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 12px 0;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    flex-shrink: 0;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    background: white;
+    color: #0752a0;
+}
+
+.hero {
+    text-align: center;
+    padding: 85px 20px;
+    background: linear-gradient(135deg, #e5f1ff, #ffffff);
+}
+
+.hero h2 {
+    color: #0752a0;
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.hero h3 {
+    color: #172f55;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    max-width: 650px;
+    margin: 0 auto 25px;
+}
+
+.btn {
+    display: inline-block;
+    background: #0759b5;
+    color: white;
+    padding: 12px 23px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+    margin: 6px;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: #073c7c;
+    transform: translateY(-2px);
+}
+
+.btn-light {
+    background: white;
+    color: #0752a0;
+    border: 1px solid #0752a0;
+}
+
+section {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 38px 25px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(15, 54, 100, 0.07);
+}
+
+section h2 {
+    color: #0752a0;
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+section h3 {
+    color: #123c70;
+    margin: 15px 0 8px;
+}
+
+section p {
+    margin-bottom: 12px;
+}
+
+.service-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.service-card {
+    background: #eff6ff;
+    padding: 22px;
+    border-radius: 10px;
+    border-left: 4px solid #1263bb;
+}
+
+.service-card h3 {
+    margin-top: 0;
+}
+
+.subject-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    list-style: none;
+}
+
+.subject-list li {
+    background: #eff6ff;
+    padding: 17px;
+    text-align: center;
+    color: #0752a0;
+    font-weight: bold;
+    border-radius: 8px;
+}
+
+.test-box {
+    text-align: center;
+    background: linear-gradient(135deg, #eaf3ff, #f7fbff);
+    padding: 30px 20px;
+    border-radius: 10px;
+}
+
+.contact-box {
+    background: #eff6ff;
+    padding: 22px;
+    border-radius: 10px;
+}
+
+.contact-box a {
+    color: #0759b5;
+    text-decoration: none;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.contact-box p {
+    margin: 12px 0;
+}
+
+footer {
+    background: #071d49;
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+    margin-top: 40px;
+}
+
+footer .logo {
+    margin-bottom: 15px;
+}
+
+footer .logo-text h1 {
+    font-size: 29px;
+}
+
+footer .logo svg {
+    width: 58px;
+    height: 58px;
+}
+
+footer p {
+    margin: 6px;
+    color: #dcecff;
+    font-size: 14px;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.footer-links a {
+    display: inline-block;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 9px 17px;
+    border: 1px solid #7caee8;
+    border-radius: 7px;
+    transition: 0.3s;
+}
+
+.footer-links a:hover {
+    background: white;
+    color: #0752a0;
+}
+
+.facebook-link {
+    background: #1877f2;
+    border-color: #1877f2 !important;
+}
+
+@media(max-width: 600px) {
+    .hero {
+        padding: 60px 18px;
+    }
+
+    .hero h2 {
+        font-size: 29px;
+    }
+
+    .logo-text h1 {
+        font-size: 29px;
+    }
+
+    .logo svg {
+        width: 58px;
+        height: 58px;
+    }
+
+    section {
+        margin: 20px 12px;
+        padding: 27px 18px;
+    }
+
+    nav {
+        justify-content: flex-start;
+        padding: 12px 5px;
+    }
+
+    nav a {
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header id="home">
+
+    <div class="logo">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JATS logo">
+            <circle cx="50" cy="50" r="47" fill="#ffffff"/>
+            <path d="M17 35 L50 19 L83 35 L50 51 Z" fill="#1263bb"/>
+            <path d="M27 42 V58 Q50 74 73 58 V42 L50 54 Z" fill="#0b3670"/>
+            <path d="M50 52 L50 70" stroke="#f0bd45" stroke-width="4"/>
+            <path d="M35 78 H65" stroke="#1263bb" stroke-width="4" stroke-linecap="round"/>
+            <path d="M37 62 L46 70 L65 49" fill="none" stroke="#f0bd45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <div class="logo-text">
+            <h1>JATS</h1>
+            <p>Jinnah Aspirants Testing Service</p>
+        </div>
+    </div>
+
+    <p class="tagline">Test • Prepare • Achieve</p>
+
+    <nav aria-label="Main Navigation">
+        <a href="#home">Home</a>
+        <a href="registeration.html">Registration</a>
+        <a href="#about">About Us</a>
+        <a href="#services">Services</a>
+        <a href="#subjects">Subjects</a>
+        <a href="#tests">Online Tests</a>
+        <a href="#achievers">Achievers</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+</header>
+
+<main>
+
+    <div class="hero">
+        <h2>Welcome to JATS</h2>
+        <h3>Your Journey Towards Medical Success Starts Here!</h3>
+
+        <p>
+            Prepare smarter, practice better and work towards
+            your dream of becoming a medical professional.
+            Join JATS for a structured MDCAT preparation experience.
+        </p>
+
+        <a class="btn" href="registeration.html">STUDENT REGISTRATION</a>
+        <a class="btn btn-light" href="student-login.html">STUDENT LOGIN</a>
+    </div>
+
+    <section id="about">
+        <h2>About JATS</h2>
+
+        <p>
+            Jinnah Aspirants Testing Service (JATS) is an educational
+            platform designed to support students preparing for MDCAT
+            through chapter-wise tests, MCQ practice and performance
+            evaluation.
+        </p>
+
+        <h3>Our Mission</h3>
+        <p>
+            To provide quality educational resources and an effective
+            testing environment for aspiring medical students.
+        </p>
+
+        <h3>Our Vision</h3>
+        <p>
+            To encourage consistent learning, self-assessment and
+            academic improvement among MDCAT aspirants.
+        </p>
+    </section>
+
+    <section id="services">
+        <h2>Our Services</h2>
+
+        <div class="service-grid">
+
+            <div class="service-card">
+                <h3>Online MCQ Tests</h3>
+                <p>Practice MDCAT-style questions through online tests.</p>
+            </div>
+
+            <div class="service-card">
+                <h3>Chapter-wise Practice</h3>
+                <p>Improve your understanding through topic-based MCQs.</p>
+            </div>
+
+            <div class="service-card">
+                <h3>Performance Evaluation</h3>
+                <p>Evaluate your preparation through test scores.</p>
+            </div>
+
+            <div class="service-card">
+                <h3>Student Portal</h3>
+                <p>Access authorized tests through your student account.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="subjects">
+        <h2>MDCAT Subjects</h2>
+
+        <ul class="subject-list">
+            <li>Biology</li>
+            <li>Chemistry</li>
+            <li>Physics</li>
+            <li>English</li>
+            <li>Logical Reasoning</li>
+        </ul>
+    </section>
+
+    <section id="tests">
+        <h2>JATS Online Test Portal</h2>
+
+        <div class="test-box">
+            <h3>Practice • Evaluate • Improve</h3>
+
+            <p>
+                Access your authorized online tests and evaluate
+                your MDCAT preparation.
+            </p>
+
+            <p>
+                Registration and admin approval are required
+                before accessing the test portal.
+            </p>
+
+            <a class="btn" href="student-login.html">OPEN STUDENT LOGIN</a>
+        </div>
+    </section>
+
+    <section id="achievers">
+        <h2>JATS Achievers</h2>
+
+        <p>
+            We aim to recognize dedication, consistency and
+            academic achievements of our students.
+        </p>
+
+        <p>
+            Student merit lists and achievement updates
+            will be published here when available.
+        </p>
+    </section>
+
+    <section id="contact">
+        <h2>Contact Us</h2>
+
+        <p style="text-align:center">
+            For registration, guidance and support,
+            contact the JATS team.
+        </p>
+
+        <div class="contact-box">
+
+            <h3>Session Registration Contact</h3>
+            <p>
+                WhatsApp:
+                <a href="https://wa.me/923338473426" target="_blank" rel="noopener noreferrer">
+                    03338473426
+                </a>
+            </p>
+
+            <h3>Official JATS Contact</h3>
+            <p>
+                WhatsApp:
+                <a href="https://wa.me/923152899380" target="_blank" rel="noopener noreferrer">
+                    03152899380
+                </a>
+            </p>
+
+            <h3>Email</h3>
+            <p>
+                <a href="mailto:tanveer.ayan.yz@gmail.com">
+                    tanveer.ayan.yz@gmail.com
+                </a>
+            </p>
+
+            <h3>Administration</h3>
+            <p>Tanveer Ayan and its team</p>
+
+        </div>
+    </section>
+
+</main>
+
+<footer>
+
+    <div class="logo">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JATS logo">
+            <circle cx="50" cy="50" r="47" fill="#ffffff"/>
+            <path d="M17 35 L50 19 L83 35 L50 51 Z" fill="#1263bb"/>
+            <path d="M27 42 V58 Q50 74 73 58 V42 L50 54 Z" fill="#0b3670"/>
+            <path d="M50 52 L50 70" stroke="#f0bd45" stroke-width="4"/>
+            <path d="M35 78 H65" stroke="#1263bb" stroke-width="4" stroke-linecap="round"/>
+            <path d="M37 62 L46 70 L65 49" fill="none" stroke="#f0bd45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <div class="logo-text">
+            <h1>JATS</h1>
+            <p>Jinnah Aspirants Testing Service</p>
+        </div>
+    </div>
+
+    <p>Test • Prepare • Achieve</p>
+    <p>Empowering Students Towards Academic Excellence.</p>
+
+    <div class="footer-links">
+        <a class="facebook-link"
+           href="https://www.facebook.com/profile.php?id=61598118870499"
+           target="_blank"
+           rel="noopener noreferrer">
+            f &nbsp; Facebook
+        </a>
+
+        <a href="admin.html">Admin Login</a>
+    </div>
+
+    <p>© 2026 JATS | Since 2022</p>
+    <p>Your Success, Our Mission</p>
+
+</footer>
+
+</body>
+</html>

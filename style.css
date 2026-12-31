@@ -1,0 +1,470 @@
+
+/* ===== GENERAL SETTINGS ===== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f4f7fc;
+    color: #263449;
+    line-height: 1.7;
+}
+
+/* ===== HEADER ===== */
+
+header {
+    background-color: #102a43;
+    color: white;
+    padding: 25px 8%;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 42px;
+    letter-spacing: 3px;
+    color: #38d9c5;
+}
+
+header p {
+    font-size: 15px;
+    margin-bottom: 20px;
+    color: #d9e6f2;
+}
+
+/* ===== NAVIGATION ===== */
+
+nav {
+    margin-top: 15px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 12px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #38d9c5;
+}
+
+/* ===== MAIN CONTENT ===== */
+
+main {
+    width: 85%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+section {
+    padding: 55px 35px;
+    margin: 25px 0;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+}
+
+section h2 {
+    color: #102a43;
+    font-size: 28px;
+    margin-bottom: 18px;
+}
+
+section h3 {
+    color: #087f8c;
+    margin: 18px 0 10px;
+}
+
+section p {
+    color: #526579;
+    margin-bottom: 12px;
+}
+
+/* ===== HOME SECTION ===== */
+
+#home {
+    background: linear-gradient(135deg, #102a43, #087f8c);
+    color: white;
+    padding: 85px 45px;
+    text-align: center;
+}
+
+#home h2 {
+    color: white;
+    font-size: 40px;
+}
+
+#home h3 {
+    color: #38d9c5;
+    font-size: 23px;
+}
+
+#home p {
+    color: #e4f1f5;
+    font-size: 17px;
+    margin: 20px 0;
+}
+
+#home a {
+    display: inline-block;
+    background-color: #38d9c5;
+    color: #102a43;
+    text-decoration: none;
+    padding: 12px 22px;
+    margin: 10px 5px;
+    border-radius: 6px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+#home a:hover {
+    background-color: white;
+    transform: translateY(-3px);
+}
+
+/* ===== SERVICES ===== */
+
+#services article {
+    display: inline-block;
+    vertical-align: top;
+    width: 45%;
+    min-height: 140px;
+    background-color: #f0f8fa;
+    padding: 20px;
+    margin: 10px 1%;
+    border-left: 4px solid #087f8c;
+    border-radius: 8px;
+}
+
+/* ===== SUBJECTS ===== */
+
+#subjects ul,
+#tests ul {
+    padding-left: 25px;
+}
+
+#subjects li,
+#tests li {
+    padding: 8px;
+}
+
+/* ===== FOOTER ===== */
+
+footer {
+    background-color: #102a43;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 40px;
+}
+
+footer p {
+    color: #d9e6f2;
+    margin: 5px;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+
+@media screen and (max-width: 768px) {
+
+    main {
+        width: 94%;
+    }
+
+    section {
+        padding: 30px 20px;
+    }
+
+    header h1 {
+        font-size: 32px;
+    }
+
+    nav a {
+        display: inline-block;
+        margin: 7px;
+    }
+
+    #home {
+        padding: 55px 20px;
+    }
+
+    #home h2 {
+        font-size: 30px;
+    }
+
+    #services article {
+        width: 100%;
+        margin: 10px 0;
+    }
+}
+
+/* ===== STUDENT PORTAL DESIGN ===== */
+
+#student-login {
+    background: linear-gradient(135deg, #ffffff, #e8f4fa);
+    border: 1px solid #d5e5ef;
+    border-radius: 15px;
+    padding: 45px;
+    box-shadow: 0 8px 25px rgba(16, 42, 67, 0.10);
+}
+
+#student-login h2 {
+    color: #102a43;
+    font-size: 32px;
+}
+
+#student-login label {
+    color: #102a43;
+    font-weight: bold;
+}
+
+#student-login input {
+    width: 100%;
+    max-width: 450px;
+    padding: 13px;
+    margin-top: 8px;
+    border: 1px solid #b8cad8;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+#student-login input:focus {
+    outline: 2px solid #38d9c5;
+    border-color: #087f8c;
+}
+
+#student-login button {
+    background-color: #087f8c;
+    color: white;
+    border: none;
+    padding: 13px 30px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#student-login button:hover {
+    background-color: #102a43;
+}
+
+/* ===== JATS STUDENT PORTAL TABS ===== */
+
+.portal-tabs {
+    display: flex;
+    gap: 12px;
+    margin: 25px 0;
+    flex-wrap: wrap;
+}
+
+.portal-tabs button {
+    padding: 13px 25px;
+    border: 2px solid #087f8c;
+    border-radius: 7px;
+    background: white;
+    color: #087f8c;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.portal-tabs button.active-tab {
+    background: #102a43;
+    color: white;
+    border-color: #102a43;
+}
+
+.portal-form {
+    max-width: 550px;
+    padding: 25px;
+    background: white;
+    border: 1px solid #dce7ef;
+    border-radius: 12px;
+}
+
+.portal-form[hidden] {
+    display: none;
+}
+
+.portal-form h3 {
+    margin-bottom: 20px;
+    color: #102a43;
+}
+
+.portal-form label {
+    display: block;
+    margin: 15px 0 6px;
+    color: #102a43;
+    font-weight: bold;
+}
+
+.portal-form input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd8e2;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.portal-form input:focus {
+    outline: 2px solid #38d9c5;
+}
+
+.portal-form button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    background: #087f8c;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.portal-form button:hover {
+    background: #102a43;
+}
+/* ===== STUDENT DASHBOARD ===== */
+
+#student-dashboard {
+    display: none;
+    padding: 50px 30px;
+    background: #f0f7fa;
+}
+
+#student-dashboard h2 {
+    color: #102a43;
+    margin-bottom: 12px;
+}
+
+.dashboard-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    margin-top: 30px;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    border: 1px solid #dce7ef;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.dashboard-card h3 {
+    color: #087f8c;
+    margin-bottom: 12px;
+}
+
+.dashboard-card p {
+    color: #526777;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    .dashboard-container {
+        grid-template-columns: 1fr;
+    }
+}
+/* ===== AVAILABLE TESTS ===== */
+
+#available-tests {
+    display: none;
+    padding: 50px 30px;
+    background: #ffffff;
+}
+
+#available-tests h2 {
+    color: #102a43;
+    margin-bottom: 12px;
+}
+
+#available-tests .dashboard-card {
+    border-top: 4px solid #087f8c;
+    transition: 0.3s;
+}
+
+#available-tests .dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+
+/* JATS STUDENT REGISTRATION FORM */
+
+#registration {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: #ffffff;
+    border: 1px solid #dddddd;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.10);
+}
+
+#registration h2 {
+    text-align: center;
+    color: #123c69;
+    margin-bottom: 15px;
+}
+
+#registration p {
+    text-align: center;
+    color: #555555;
+    margin-bottom: 25px;
+}
+
+#registration label {
+    display: inline-block;
+    font-weight: bold;
+    color: #222222;
+    margin-bottom: 7px;
+}
+
+#registration input,
+#registration select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 15px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+#registration input:focus,
+#registration select:focus {
+    border-color: #123c69;
+}
+
+#registration button {
+    width: 100%;
+    padding: 13px;
+    background-color: #123c69;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#registration button:hover {
+    background-color: #0b2948;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+    #registration {
+        margin: 20px 10px;
+        padding: 20px;
+    }
+}

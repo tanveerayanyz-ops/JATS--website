@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>JATS - Student Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f1f5fb;
+            color: #172b4d;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(135deg, #071d49, #1261bd);
+            color: white;
+            text-align: center;
+            padding: 28px 15px;
+        }
+
+        .logo {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 10px;
+            border: 2px solid #f5c542;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #f5c542;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        header h1 {
+            font-size: 30px;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .tagline {
+            color: #f5c542;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 16px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+            background: white;
+            padding: 32px 26px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(15, 40, 80, 0.10);
+            text-align: center;
+        }
+
+        .login-container h2 {
+            color: #0b3676;
+            margin-bottom: 12px;
+            font-size: 25px;
+        }
+
+        .description {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            font-size: 17px;
+            letter-spacing: 2px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        input:focus {
+            border-color: #1764c0;
+            box-shadow: 0 0 0 3px rgba(23, 100, 192, 0.10);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 17px;
+            border: none;
+            border-radius: 8px;
+            background: #1057a8;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #083c7c;
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        #login-message {
+            display: none;
+            margin-top: 17px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .register-link {
+            margin-top: 23px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        a {
+            color: #1057a8;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .home-link {
+            display: inline-block;
+            margin-top: 22px;
+        }
+
+        footer {
+            background: #071d49;
+            color: white;
+            text-align: center;
+            padding: 20px 10px;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 27px 19px;
+            }
+
+            header h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">J</div>
+    <h1>JATS</h1>
+    <p>Jinnah Aspirants Testing Service</p>
+    <div class="tagline">Test • Prepare • Achieve</div>
+</header>
+
+<main>
+
+    <div class="login-container">
+
+        <h2>Student Login</h2>
+
+        <p class="description">
+            Enter your private JATS Access Code to access your student test portal.
+        </p>
+
+        <form id="student-login-form">
+
+            <label for="access-code">Your Access Code</label>
+
+            <input
+                type="text"
+                id="access-code"
+                placeholder="18-CHARACTER CODE"
+                minlength="18"
+                maxlength="18"
+                autocomplete="off"
+                spellcheck="false"
+                required
+            >
+
+            <button type="submit" id="login-button">
+                Verify Access Code
+            </button>
+
+        </form>
+
+        <p id="login-message" role="status" aria-live="polite"></p>
+
+        <div class="register-link">
+            Don't have an account?
+            <a href="registeration.html">Register Here</a>
+        </div>
+
+        <a href="jats.html" class="home-link">
+            ← Back to Home
+        </a>
+
+    </div>
+
+</main>
+
+<footer>
+    <p>Since 2022 | JATS Services</p>
+    <p>Jinnah Aspirants Testing Service</p>
+    <p>Your Success, Our Mission</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const SUPABASE_URL =
+    "https://uhrcahynvsryheluaetv.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_Ks6ySyRUAQT_8J_Pb50AHw_rr_DUg2b";
+
+const db = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const form = document.getElementById("student-login-form");
+const codeInput = document.getElementById("access-code");
+const message = document.getElementById("login-message");
+const button = document.getElementById("login-button");
+
+codeInput.addEventListener("input", function() {
+    this.value = this.value.toUpperCase().replace(/\s/g, "");
+});
+
+function showMessage(text, success = false) {
+    message.style.display = "block";
+    message.textContent = text;
+    message.style.background = success ? "#dcfce7" : "#fee2e2";
+    message.style.color = success ? "#166534" : "#991b1b";
+}
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const code = codeInput.value.trim().toUpperCase();
+
+    if (code.length !== 18) {
+        showMessage("Please enter your complete 18-character Access Code.");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Verifying...";
+    message.style.display = "none";
+
+    try {
+
+        const { data, error } = await db.rpc(
+            "jats_verify_student_code",
+            { p_code: code }
+        );
+
+        if (error) {
+            console.error(error);
+            showMessage("Verification failed. Please try again.");
+            return;
+        }
+
+        if (!data || data.length === 0 || !data[0].session_token) {
+            showMessage("Invalid or expired Access Code. Please contact JATS Admin.");
+            return;
+        }
+
+        const student = data[0];
+
+        sessionStorage.setItem(
+            "jats_student_token",
+            student.session_token
+        );
+
+        showMessage("Login successful! Opening Student Portal...", true);
+
+        window.location.replace("tests.html");
+
+    } catch (error) {
+
+        console.error(error);
+        showMessage("Something went wrong. Please try again.");
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Verify Access Code";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
