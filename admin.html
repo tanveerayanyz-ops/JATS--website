@@ -26,6 +26,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 #logout-button{background:#b42318}
 #refresh-students,#refresh-results{background:#16804a}
 #download-csv{background:#0b3676}
+#download-results-pdf{background:#7c3aed}
 #download-mcqs-pdf{background:#7c3aed}
 #test-toggle{background:#b42318;font-size:16px;min-width:150px}
 #test-toggle.is-open{background:#16804a}
@@ -135,6 +136,7 @@ Manage student registrations, permanent access codes, test results, and 180 MCQs
 <div class="results-actions">
 <button type="button" id="refresh-results">Refresh Results</button>
 <button type="button" id="download-csv">Download CSV</button>
+<button type="button" id="download-results-pdf">Download Results PDF (Name & Marks Only)</button>
 </div>
 <p id="results-message" class="student-info">Results will appear here.</p>
 <div id="results-list"></div>
@@ -150,6 +152,7 @@ Manage student registrations, permanent access codes, test results, and 180 MCQs
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <script>
 const SUPABASE_URL = "https://uhrcahynvsryheluaetv.supabase.co";
@@ -446,17 +449,15 @@ async function loadStudents() {
         approve.textContent = "Approve";
         approve.addEventListener("click", () => updateStudent(student.id, "approved"));
 
-        const reject = document.createElement("button");
-        reject.className = "reject-btn";
-        reject.textContent = "Reject";
-        reject.addEventListener("click", () => updateStudent(student.id, "rejected"));
+    actions.appendChild(approve);
 
-        const block = document.createElement("button");
-        block.className = "block-btn";
-        block.textContent = "Block";
-        block.addEventListener("click", () => updateStudent(student.id, "blocked"));
-
-        actions.append(approve, reject, block);
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "Delete";
+deleteButton.style.background = "#b42318";
+deleteButton.addEventListener("click", () =>
+    deleteStudent(student.id, student.student_name)
+);
+actions.appendChild(deleteButton);
 
         if (student.status === "approved") {
             const generate = document.createElement("button");
@@ -495,7 +496,27 @@ async function updateStudent(studentId, status) {
     alert("Student status updated: " + status);
     await loadStudents();
 }
+// DELETE STUDENT REGISTRATION
+async function deleteStudent(studentId, studentName) {
+    const confirmed = confirm(
+        "Delete registration for " + studentName +
+        "?\n\nTest results will remain safe."
+    );
 
+    if (!confirmed) return;
+
+    const { data, error } = await db.rpc("jats_admin_delete_student", {
+        p_student_id: studentId
+    });
+
+    if (error) {
+        alert("Delete failed: " + error.message);
+        return;
+    }
+
+    alert("Student registration deleted successfully.");
+    await loadStudents();
+}
 // GENERATE STUDENT ACCESS CODE
 async function generateStudentCode(student, card, button) {
     const confirmed = confirm(
@@ -718,6 +739,54 @@ document.getElementById("download-csv").addEventListener("click", function() {
     link.remove();
 
     URL.revokeObjectURL(url);
+});
+// DOWNLOAD RESULTS AS PDF
+document.getElementById("download-results-pdf").addEventListener("click", function() {
+
+    if (!loadedResults || loadedResults.length === 0) {
+        alert("No results available. Refresh Results first.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.text("JATS - Student Test Results", 14, 18);
+
+    doc.setFontSize(11);
+    doc.text("Student Name", 14, 30);
+    doc.text("Marks", 165, 30);
+
+    doc.line(14, 33, 196, 33);
+
+    let y = 42;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+
+    loadedResults.forEach(result => {
+
+        if (y > 275) {
+            doc.addPage();
+            y = 20;
+        }
+
+        const name = String(result.student_name || "Student");
+        const marks = result.correct + "/" + result.total_questions;
+
+        const nameLines = doc.splitTextToSize(name, 130);
+
+        doc.text(nameLines, 14, y);
+        doc.text(String(marks), 165, y);
+
+        y += Math.max(8, nameLines.length * 5);
+
+        doc.line(14, y - 2, 196, y - 2);
+    });
+
+    doc.save("JATS-Student-Results.pdf");
 });
 
 // DOWNLOAD EXISTING 180-MCQ PDF
